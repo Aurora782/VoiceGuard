@@ -1,0 +1,30 @@
+Upstream: https://huggingface.co/Sadanie/pellav3-audio-deepfake-detector/tree/47b69420803c01de65af264ecdc2c5f35f2184f3
+The model card declares `license: mit`; the repository ships no LICENSE file, so the standard MIT text is
+reproduced below with the Hub owner as the copyright holder. It covers pellav3_infer.py (ported as _net.py,
+copied unchanged as _upstream_pellav3_infer.py for source_parity.py) and pellav3_detector.pt (re-hosted as
+pellav3_detector.safetensors, identical tensors).
+
+MIT License
+
+Copyright (c) 2026 Sadanie (Hugging Face user "Sadanie")
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Backbone configs (no weights): facebook/w2v-bert-2.0 @ da985ba0987f70aaeb84a80f2851cfac8c697a7b (MIT),
+facebook/wav2vec2-xls-r-1b @ 35eaea9a0ed0f97592277d79208e40ab8917d1e3 (Apache-2.0).

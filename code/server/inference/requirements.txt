@@ -1,0 +1,10 @@
+fastapi==0.115.0
+uvicorn[standard]==0.32.0
+numpy==1.26.4
+soundfile==0.14.0
+librosa==0.10.2
+torch==2.5.0
+transformers==4.46.0
+safetensors==0.8.0
+torchaudio==2.5.0
+scipy==1.17.1

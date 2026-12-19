@@ -1,0 +1,15 @@
+{
+  "name": "voiceguard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "声纹守卫 VoiceGuard — 可解释的 AI 语音克隆检测前端原型",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}

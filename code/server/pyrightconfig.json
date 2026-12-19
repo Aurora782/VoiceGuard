@@ -1,0 +1,10 @@
+{
+  "include": ["app", "inference", "test"],
+  "extraPaths": ["."],
+  "executionEnvironments": [
+    {
+      "root": "inference",
+      "extraPaths": ["inference/.venv/Lib/site-packages", "."]
+    }
+  ]
+}

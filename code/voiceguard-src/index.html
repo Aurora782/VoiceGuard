@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<title>声纹守卫 VoiceGuard — 可解释的 AI 语音克隆检测</title>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<header class="site-header">
+  <a class="brand" href="#/home" aria-label="声纹守卫 VoiceGuard 首页">
+    <span class="brand-mark">
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M20 3 L33 8 V19 C33 27.5 27.6 33.9 20 37 C12.4 33.9 7 27.5 7 19 V8 Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M14 20.5 L18.2 24.7 L26.5 15.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <span class="brand-text">
+      <span class="brand-name">声纹守卫 <span>VoiceGuard</span></span>
+      <span class="brand-tag">快速识破 AI 克隆语音 · 可解释 · 可举证</span>
+    </span>
+  </a>
+  <div class="header-tools">
+    <nav class="site-nav" id="siteNav" aria-label="主导航">
+      <span class="nav-liquid" id="navLiquid" aria-hidden="true"></span>
+      <a href="#/home" data-route="home">首页</a>
+      <a href="#/detect" data-route="detect">检测流程</a>
+      <a href="#/limits" data-route="limits">能力边界</a>
+      <a href="#/history" data-route="history">检测记录</a>
+    </nav>
+    <button class="nav-overview" id="overviewBtnTop" type="button" aria-label="一键总览" title="一键总览">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>
+      <span>总览</span>
+    </button>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ============================ 首页 ============================ -->
+  <section class="page-view" data-view="home" id="view-home" hidden>
+    <div class="home-hero">
+      <div class="hero-copy">
+        <h1 class="reveal" style="--d:60ms">这声音，<span class="hl">真的是TA吗？</span></h1>
+        <p class="hero-desc reveal" style="--d:120ms">上传一段可疑语音，得到模型<strong>逐窗评分</strong>、<strong>可复核</strong>的判定依据链，以及一份带文件哈希、可直接发给家人核实的举证报告。</p>
+        <div class="trust-row reveal" style="--d:180ms">
+          <span><i>✓</i> 无需注册</span>
+          <span><i>✓</i> 本机后端推理</span>
+          <span><i>✓</i> 逐窗评分可复核</span>
+        </div>
+        <div class="hero-cta reveal" style="--d:240ms">
+          <a class="btn btn-primary btn-lg magnetic" href="#/detect" id="homeStart">开始检测</a>
+          <a class="btn btn-ghost btn-lg" href="#/limits">先看能力边界</a>
+        </div>
+      </div>
+
+      <!-- 三卡透视轮播：中间宽主卡正面置顶，左右两张细长侧卡大角度侧立并分开留缝；每 3.5s 自动切换，悬停暂停，按钮/圆点/方向键/点击侧卡切换 -->
+      <div class="carousel reveal" id="carousel" style="--d:160ms" tabindex="0" role="group" aria-roledescription="carousel" aria-label="VoiceGuard 的三件可复核的事">
+        <div class="carousel-stage" id="carStage">
+          <article class="car-slide active" data-slide="0" aria-label="第 1 张，共 3 张">
+            <div class="car-card">
+              <span class="car-index">01 / 03</span>
+              <span class="car-tag">逐窗评分</span>
+              <h3>哪几段拉高了分数，逐窗可查</h3>
+              <p>Pellav3 按 4s 窗 / 2s 步长滑窗，每个窗的 logit 与概率原样返回；整段分 = 各窗 logit 均值再过 sigmoid。</p>
+            </div>
+          </article>
+          <article class="car-slide next" data-slide="1" aria-label="第 2 张，共 3 张" aria-hidden="true">
+            <div class="car-card">
+              <span class="car-index">02 / 03</span>
+              <span class="car-tag">隐私与记录</span>
+              <h3>不注册、不上传云端，记录留在本机</h3>
+              <p>无需注册和登录；检测记录只保存在这台设备的浏览器里，可逐条删除或清除，示例语音检测后不写入记录。</p>
+            </div>
+          </article>
+          <article class="car-slide prev" data-slide="2" aria-label="第 3 张，共 3 张" aria-hidden="true">
+            <div class="car-card">
+              <span class="car-index">03 / 03</span>
+              <span class="car-tag">举证报告</span>
+              <h3>带哈希和依据链，可离线导出</h3>
+              <p>PNG / PDF 报告包含文件哈希、检测时间、模型版本、逐窗依据与阈值说明，并明确声明不作为司法证据。</p>
+            </div>
+          </article>
+        </div>
+        <div class="carousel-ctrl">
+          <button class="car-btn" id="carPrev" type="button" aria-label="上一张">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><polyline points="14.5 6.5 9 12 14.5 17.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="car-dots" id="carDots" role="tablist" aria-label="选择卡片"></div>
+          <button class="car-btn" id="carNext" type="button" aria-label="下一张">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><polyline points="9.5 6.5 15 12 9.5 17.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <section class="section home-section home-overview">
+      <div class="section-head reveal">
+        <div class="section-kicker">HOW IT WORKS</div>
+        <h2>四层检测，不是调一个 API</h2>
+        <p class="section-sub">从信号处理到可复核依据，每一步都能在检测结果里对上号。</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card spot reveal" style="--d:0ms"><div class="step-num">01</div><h3>信号处理</h3><p>统一 16k 单声道、VAD 切分、STFT 频谱；滑窗按官方 4s 窗 / 2s 步长切分。</p></div>
+        <div class="step-card spot reveal" style="--d:70ms"><div class="step-num">02</div><h3>模型滑窗评分</h3><p>Pellav3 双视图模型逐窗输出 logit，再取平均过 sigmoid 得整段合成概率；哪一段拉动分数可直接看。</p></div>
+        <div class="step-card spot reveal" style="--d:140ms"><div class="step-num">03</div><h3>判定依据</h3><p>模型卡、逐窗评分、权重代入算式与阈值来源一并展示，不把经验阈值包装成校准结果。</p></div>
+        <div class="step-card spot reveal" style="--d:210ms"><div class="step-num">04</div><h3>辅助线索校正</h3><p>高频残差、相位跳变、静音分布、频谱伪影附带实测数值，按 20% 权重辅助校正风险分（模型 80%），并用于定位与人工复核。</p></div>
+      </div>
+      <div class="limits-teaser spot reveal" style="--d:280ms">
+        <div>
+          <div class="section-kicker amber">HONEST BOUNDARIES</div>
+          <h3>它现在还不能做什么，我们写在明面上</h3>
+          <p>阈值未校准、实测样本只有 4 条、分数高度饱和、压缩语音会失真——检测结果<strong>仅作辅助判断</strong>，不能作为司法证据。</p>
+        </div>
+        <a class="btn btn-ghost" href="#/limits">查看能力边界 →</a>
+      </div>
+      <!-- 底部声明并入第二屏，与“四层检测”同一屏显示，首页不再有第三屏 -->
+      <div class="home-declare reveal" style="--d:340ms">
+        <span>声纹守卫 VoiceGuard</span>
+        <span>检测结果仅作辅助判断 · 涉及真实场景请务必核实</span>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============================ 检测流程页 ============================ -->
+  <section class="page-view" data-view="detect" id="view-detect" hidden>
+    <!-- 检测流程页四屏：1 上传 + 怎么跑；2 综合风险判断 + 证据时间轴；3 判定依据（逐窗评分 / 结果稳定性）；4 为什么这么判 + 举证报告 -->
+    <div class="detect-screen detect-screen-1">
+    <div class="page-head reveal">
+      <div class="section-kicker">DETECT</div>
+      <h2>检测流程</h2>
+      <p>上传音频 → 本机后端逐窗推理 → 时间轴定位 → 判定依据与举证报告。结果全部来自真实后端接口，没有本地模拟。</p>
+    </div>
+
+    <div class="detect-grid">
+      <div class="upload-card spot reveal" id="upload">
+        <div class="panel-label">上传音频</div>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="上传音频">
+          <div class="drop-default" id="dropDefault">
+            <div class="drop-icon">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="drop-title">拖拽音频到这里</div>
+            <div class="drop-sub">或 <span class="linkish">点击选择文件</span> · 支持 mp3 / wav / m4a 等，3–60 秒，≤25MB</div>
+          </div>
+          <!-- 检测中状态：展示当前文件名 + 检测中，期间禁止再次选择/拖入/点击示例，避免并发任务；完成后恢复上传样式 -->
+          <div class="drop-busy" id="dropBusy" hidden aria-live="polite">
+            <div class="drop-busy-ring" aria-hidden="true"></div>
+            <div class="drop-busy-name" id="dropBusyName">—</div>
+            <div class="drop-busy-state">检测中…</div>
+            <div class="drop-busy-sub" id="dropBusyStep">正在上传音频…</div>
+          </div>
+          <input type="file" id="fileInput" accept="audio/*" hidden>
+        </div>
+        <div class="divider"><span>或加载项目自带的实测样本</span></div>
+        <div class="examples">
+          <button class="example-btn" type="button" data-sample="real-cn">
+            <span class="dot green"></span>
+            <div class="ex-copy"><strong>中文真人样本</strong><small>测试音频（cn）.mp3 · 预期低风险</small></div>
+            <span class="arrow">→</span>
+          </button>
+          <button class="example-btn" type="button" data-sample="clone-cn">
+            <span class="dot red"></span>
+            <div class="ex-copy"><strong>中文克隆样本</strong><small>克隆语音（cn）.wav · 预期高风险</small></div>
+            <span class="arrow">→</span>
+          </button>
+          <button class="example-btn" type="button" data-sample="real-en">
+            <span class="dot green"></span>
+            <div class="ex-copy"><strong>英文真人样本</strong><small>测试音频（en）.mp3 · 预期低风险</small></div>
+            <span class="arrow">→</span>
+          </button>
+          <button class="example-btn" type="button" data-sample="clone-en">
+            <span class="dot red"></span>
+            <div class="ex-copy"><strong>英文克隆样本</strong><small>克隆语音（en）.wav · 预期高风险</small></div>
+            <span class="arrow">→</span>
+          </button>
+        </div>
+        <div class="upload-note">示例为项目自带的 4 条实测样本（中/英文各 1 条真人 + 1 条克隆），会真实上传到本机后端推理；结果不代表对所有克隆系统的效果。</div>
+      </div>
+
+      <aside class="detect-info panel spot reveal" style="--d:80ms">
+        <div class="panel-label">怎么跑</div>
+        <ol class="flow-list">
+          <li><b>本机上传</b><span>音频发往本机 API <code id="apiBaseLabel">http://localhost:8000</code>，不上传第三方。</span></li>
+          <li><b>逐窗推理</b><span>Pellav3 双视图模型按 4s 窗 / 2s 步长逐窗输出 logit。</span></li>
+          <li><b>判定依据</b><span>风险分 = 0.8 × 模型合成概率 + 0.2 × 声学线索分；逐窗评分、代入算式与阈值来源一并展示。</span></li>
+          <li><b>举证报告</b><span>PNG / PDF 导出，含文件哈希、模型版本与依据链。</span></li>
+        </ol>
+        <div class="detect-tip">首次请求含模型冷加载（约 25s），之后单次检测约 4–13s（CPU，取决于时长与窗数）。</div>
+      </aside>
+    </div>
+    </div>
+
+    <!-- ERROR -->
+    <section class="error-panel" id="errorPanel" hidden role="alert">
+      <div class="err-icon">!</div>
+      <div class="err-body">
+        <div class="err-title" id="errTitle">处理失败</div>
+        <div class="err-msg" id="errMsg">—</div>
+        <div class="err-action" id="errAction"></div>
+      </div>
+      <button class="err-close" id="errClose" aria-label="关闭">×</button>
+    </section>
+
+    <!-- PROGRESS -->
+    <section class="progress-panel" id="progressPanel" hidden>
+      <div class="progress-head">
+        <div class="spinner"></div>
+        <div>
+          <div class="progress-title" id="progressTitle">正在分析音频…</div>
+          <div class="progress-sub" id="progressStep">准备中</div>
+        </div>
+        <div class="progress-percent" id="progressPercent">0%</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-steps">
+        <span data-step="0">上传音频</span>
+        <span data-step="1">任务入队</span>
+        <span data-step="2">模型逐窗推理</span>
+        <span data-step="3">证据融合</span>
+      </div>
+    </section>
+
+    <!-- RESULT -->
+    <section class="result" id="result" hidden>
+      <div class="detect-screen detect-screen-2">
+      <div class="restored-note" id="restoredNote" hidden>
+        <span class="rn-dot" aria-hidden="true"></span>
+        <div class="rn-text"><b>历史记录回看</b><span id="restoredNoteText"></span></div>
+        <button class="rn-btn" id="restoredReset" type="button">返回新检测</button>
+      </div>
+      <div class="result-top">
+        <div class="panel risk-panel">
+          <div class="panel-label">综合风险判断</div>
+          <div class="risk-body">
+            <div class="gauge-wrap">
+              <svg class="gauge" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="gauge-bg" cx="60" cy="60" r="52"/>
+                <circle class="gauge-fg" id="gaugeFg" cx="60" cy="60" r="52"/>
+              </svg>
+              <div class="gauge-center"><div class="gauge-value" id="riskValue">0.00</div><div class="gauge-cap">风险分</div></div>
+            </div>
+            <div class="risk-info">
+              <div class="verdict" id="verdict">—</div>
+              <p class="verdict-desc" id="verdictDesc">—</p>
+              <div class="meta-grid">
+                <div><span>文件哈希</span><code id="metaHash">—</code></div>
+                <div><span>检测时间</span><code id="metaTime">—</code></div>
+                <div><span>模型版本</span><code id="metaModel">—</code></div>
+                <div><span>置信区间</span><code id="metaCI">—</code></div>
+              </div>
+              <button class="advice-reopen" id="openAdvice" type="button" hidden>
+                <span class="tip-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2c.8 0 1.5.4 1.9 1.1l7.6 13.2c.8 1.4-.2 3.2-1.9 3.2H4.4c-1.7 0-2.7-1.8-1.9-3.2l7.6-13.2c.4-.7 1.1-1.1 1.9-1.1Z" fill="currentColor"/><path d="M12 8.2v5.1" stroke="#1a1205" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16.5" r="1.25" fill="#1a1205"/></svg></span>查看回拨核实清单
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="panel timeline-panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-label">证据时间轴 · 模型评分</div>
+            <div class="panel-hint">波形 + 频谱叠加热力 · 红框为模型高分窗（合成概率 ≥ 阈值）· 点击红框回放，点击下方模型线索卡可定位</div>
+          </div>
+          <div class="tl-tools">
+            <div class="legend">
+              <span><i class="lg lg-red"></i>模型高分窗（≥阈值）</span>
+              <span><i class="lg lg-cyan"></i>正常</span>
+            </div>
+            <div class="zoom-ctrl" aria-label="时间轴缩放">
+              <span>缩放</span>
+              <button type="button" data-zoom="1" class="active">1×</button>
+              <button type="button" data-zoom="2">2×</button>
+              <button type="button" data-zoom="4">4×</button>
+            </div>
+          </div>
+        </div>
+        <div class="canvas-scroll" id="canvasScroll" tabindex="-1">
+          <div class="canvas-wrap">
+            <canvas id="timelineCanvas" tabindex="0" role="button" aria-label="模型评分时间轴，方向键选择模型高分窗，空格键回放" height="240"></canvas>
+            <div class="canvas-tooltip" id="canvasTooltip" hidden></div>
+          </div>
+        </div>
+        <div class="tl-scroll-hint" id="tlScrollHint" hidden>放大后可左右拖动 / 滚轮横向滑动时间轴</div>
+        <div class="player">
+          <button class="play-btn" id="playBtn" aria-label="播放">
+            <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <div class="player-time"><span id="curTime">0:00</span> / <span id="durTime">0:00</span></div>
+          <div class="player-progress"><div class="player-progress-fill" id="playerProgressFill"></div></div>
+          <div class="player-clip" id="playerClip" hidden>回放片段 <b id="clipRange"></b><button id="clearClip">×</button></div>
+        </div>
+        <div class="sr-only" id="tlLive" aria-live="polite"></div>
+      </div>
+
+      </div>
+
+      <div class="detect-screen detect-screen-3">
+      <!-- Basis -->
+      <div class="panel basis-panel" id="basisPanel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-label">判定依据 · 可复核</div>
+            <div class="panel-hint" id="basisHint">模型分怎么来的：逐窗评分 → 聚合 → 代入算式</div>
+          </div>
+          <div class="evidence-count" id="basisModel">—</div>
+        </div>
+        <div id="basisBody"></div>
+      </div>
+      </div>
+
+      <div class="detect-screen detect-screen-4">
+      <!-- Evidence：为什么这么判（主证据 = 模型逐窗线索） -->
+      <div class="panel evidence-panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-label">为什么这么判 · 模型逐窗线索</div>
+            <div class="panel-hint">风险分 = 0.8 × 模型合成概率 + 0.2 × 声学线索分，模型滑窗评分为主：下方列出每个滑窗（4s 窗 / 2s 步长）的模型合成概率，≥ 阈值标红 · 点击任意一条定位并回放</div>
+          </div>
+          <div class="evidence-count" id="evidenceCount">—</div>
+        </div>
+        <div class="evidence-list" id="evidenceList"></div>
+        <div class="acoustic-fold" id="acousticFold">
+          <div class="af-head"><span class="af-title">声学线索 · 辅助校正与定位（权重 0.2）</span><span class="af-count" id="acousticCount">—</span></div>
+          <div class="af-body">
+            <p class="af-hint">由信号规则触发（高频残留 / 相位跳变 / 静音分布 / 频谱伪影），取最大区间置信度作声学线索分，按 0.2 权重计入风险分（模型 0.8），同时用于定位可疑片段与人工复核。它不代表模型认为它是合成；有损压缩、降噪、多人对话同样会触发，规则与权重均未校准。</p>
+            <div class="evidence-list" id="acousticList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report bar -->
+      <div class="report-bar">
+        <div class="report-copy">
+          <div class="report-title">举证报告</div>
+          <div class="report-sub">包含文件哈希、检测时间、模型版本、风险分、判定依据与阈值来源 · 可离线保存</div>
+        </div>
+        <button class="btn btn-ghost" id="resetBtn">重新检测</button>
+        <button class="btn btn-ghost" id="exportPdfBtn">导出 PDF</button>
+        <button class="btn btn-primary" id="exportBtn">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          导出举证图片
+        </button>
+      </div>
+      <!-- 底部声明并入第四屏，检测流程页不再有页脚第五屏 -->
+      <div class="home-declare reveal">
+        <span>声纹守卫 VoiceGuard</span>
+        <span>检测结果仅作辅助判断 · 涉及真实场景请务必核实</span>
+      </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============================ 能力边界页 ============================ -->
+  <section class="page-view" data-view="limits" id="view-limits" hidden>
+    <!-- 能力边界页拆成两屏（与首页一致）：第一屏页头 + 8 张边界卡，第二屏阈值来源 + 模型卡；滚轮/触屏整屏翻页 -->
+    <div class="limits-screen limits-screen-a">
+    <div class="page-head reveal">
+      <div class="section-kicker amber">HONEST BOUNDARIES</div>
+      <h2>能力边界</h2>
+      <p>当前版本在以下情况会失真或失效，检测结果<strong>仅作辅助判断，不能作为司法证据</strong>。</p>
+    </div>
+
+    <div class="limits-grid">
+      <div class="limit-card spot reveal" style="--d:0ms"><h3>阈值未校准</h3><p>模型阈值 0.50 是 Pellav3 的默认决策边界（<code>sigmoid(logit)=0.5</code> ↔ <code>logit=0</code>）；风险档位 0.70 / 0.40 是经验值。4 条样本 logit 全在 ±12 以外，阈值取 0.01~0.99 结果不变，现有样本无法校准，需扩充测试集按 EER 或漏检成本重定。</p></div>
+      <div class="limit-card spot reveal" style="--d:60ms"><h3>样本量很小</h3><p>实测样本数据少，覆盖的说话人与合成系统有限，不能作为误报率 / 漏报率指标，上线前需扩充测试集。</p></div>
+      <div class="limit-card spot reveal" style="--d:120ms"><h3>分数高度饱和</h3><p>上述样本的逐窗 logit 在 ±12~20 之间，sigmoid 后为 0.0000 / 1.0000；弱克隆、混合音频上的中间区分能力尚未经过测试。</p></div>
+      <div class="limit-card spot reveal" style="--d:180ms"><h3>强压缩 / 低码率音频</h3><p>电话录音、微信压缩语音会抹掉高频细节；有损压缩、降噪、拼接也会触发高频残差 / 相位跳变，因此声学线索仅以 0.2 权重辅助校正（模型 0.8），且规则未校准。</p></div>
+      <div class="limit-card spot reveal" style="--d:240ms"><h3>方言、噪声与多人说话</h3><p>训练数据未公开，对方言、口音、强背景噪声、多人重叠语音的覆盖率未知，VAD 切不出干净人声时结果不可靠。</p></div>
+      <div class="limit-card spot reveal" style="--d:300ms"><h3>未见过的合成系统</h3><p>榜单 EER 为集合平均，不等于能覆盖任意新克隆系统；对训练分布外的合成算法泛化有限。</p></div>
+      <div class="limit-card spot reveal" style="--d:360ms"><h3>可解释性的边界</h3><p>页面给出的是可复核的行为证据：逐窗 logit、聚合算式与阈值来源；深度模型无法给出神经元级因果归因。</p></div>
+      <div class="limit-card spot reveal" style="--d:420ms"><h3>资源与耗时</h3><p>6.18GB fp32 权重，加载约 25s、峰值内存约 12GB；CPU 单窗约 1.8~2s，耗时随音频时长（窗数）线性增长，建议 16GB 以上内存。</p></div>
+    </div>
+    </div>
+
+    <div class="limits-screen limits-screen-b">
+    <div class="panel threshold-panel reveal">
+      <div class="panel-head">
+        <div>
+          <div class="panel-label">阈值来源（与检测结果里的 thresholdInfo 一致）</div>
+          <div class="panel-hint">三类阈值都未经数据校准，检测结果里逐条标注 calibrated:false</div>
+        </div>
+      </div>
+      <div class="threshold-table" role="table" aria-label="阈值来源">
+        <div class="tt-row tt-head" role="row"><span>项目</span><span>取值</span><span>来源</span><span>备注</span></div>
+        <div class="tt-row" role="row"><span>模型判定阈值</span><span><code>0.50</code></span><span>默认决策边界：<code>sigmoid(logit)=0.5</code> 即 <code>logit=0</code>；官方参考脚本直接以 0.5 判假，本项目未训练、未用自有样本校准</span><span class="tt-no">未校准</span></div>
+        <div class="tt-row" role="row"><span>风险档位</span><span><code>≥0.70 高</code><br><code>≥0.40 中</code></span><span>经验档位：仅按界面三档语义取整，无 ROC / EER 或误报-漏报成本分析支撑</span><span class="tt-no">未校准</span></div>
+        <div class="tt-row" role="row"><span>声学线索判定线</span><span><code>规则</code></span><span>手写规则 / 自适应分位数（高频能量中位×1.8 且 ≥p85、相位跳变 1.5 rad、静音 35%、频谱自相关 0.55/≥p90）；取最大区间置信度为声学线索分，按 0.2 权重计入风险分（规则未校准）</span><span class="tt-no">未校准</span></div>
+      </div>
+    </div>
+
+    <div class="panel model-panel reveal">
+      <div class="panel-head">
+        <div>
+          <div class="panel-label">模型卡</div>
+          <div class="panel-hint">检测结果里的「判定依据」会返回同一份模型信息</div>
+        </div>
+      </div>
+      <div class="model-grid">
+        <div><span>模型</span><b>Pellav3 · pellav3-v1</b></div>
+        <div><span>结构</span><b>XLS-R 1B（波形分支）+ w2v-BERT 2.0（80 维 fbank 频谱分支），1.544B 参数</b></div>
+        <div><span>聚合</span><b>4s 窗 / 2s 步长逐窗 logit → 取平均 → sigmoid 得整段合成概率</b></div>
+        <div><span>风险分</span><b>0.8 × 模型合成概率 + 0.2 × 声学线索分（模型:声学 = 8:2）</b></div>
+        <div><span>来源</span><b>SpeechAntiSpoofingBenchmarks/Pellav3（MIT）· 权重 sha256 <code>6a721d66…d5a73</code>（6.18GB）</b></div>
+        <div><span>声明</span><b>结果仅作辅助判断，不作为司法证据；涉及转账请回拨电话核实</b></div>
+      </div>
+    </div>
+      <!-- 底部声明并入第二屏（与首页一致），能力边界页不再有页脚第三屏 -->
+      <div class="home-declare reveal" style="--d:300ms">
+        <span>声纹守卫 VoiceGuard</span>
+        <span>检测结果仅作辅助判断 · 涉及真实场景请务必核实</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ 检测记录页 ============================ -->
+  <section class="page-view" data-view="history" id="view-history" hidden>
+    <div class="page-head history-head reveal">
+      <div class="history-head-top">
+        <div class="history-head-title">
+          <div class="section-kicker">LOCAL HISTORY</div>
+          <h2>本机检测记录</h2>
+        </div>
+        <button class="history-clear" id="historyClear" type="button" hidden>清除记录</button>
+      </div>
+      <p>仅保存在这台设备的浏览器里，不上传、无需注册。音频本体不留存，只保留报告元数据。</p>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div>声纹守卫 VoiceGuard</div>
+  <div>检测结果仅作辅助判断 · 涉及真实场景请务必核实</div>
+</footer>
+
+<div class="toast" id="toast" hidden></div>
+
+<!-- 历史详情弹窗（原位展开：从记录卡片放大，关闭时缩回原卡片） -->
+<div class="modal-mask" id="historyModal" hidden>
+  <div class="modal" id="historyModalPanel" role="dialog" aria-modal="true" aria-labelledby="hmTitle">
+    <div class="modal-head">
+      <div><div class="panel-label">历史报告摘要</div><h3 id="hmTitle">—</h3></div>
+      <button class="err-close" id="hmClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body" id="hmBody"></div>
+  </div>
+</div>
+
+<!-- 删除单条记录确认弹窗（需输入“删除”二字后确认） -->
+<div class="modal-mask" id="delHistoryModal" hidden>
+  <div class="modal del-modal" role="dialog" aria-modal="true" aria-labelledby="delModalTitle">
+    <div class="modal-head">
+      <div><div class="panel-label">删除记录</div><h3 id="delModalTitle">是否删除该记录</h3></div>
+      <button class="err-close" id="delModalClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="del-warn">是否删除该记录？该记录与快照仅保存在这台设备的浏览器里，<b>删除后无法恢复</b>。</p>
+      <label class="del-label" for="delConfirmInput">请输入 <b>删除</b> 二字后点击确认删除：</label>
+      <input class="del-input" id="delConfirmInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="在此输入：删除">
+      <div class="del-hint" id="delHint">需完整输入“删除”二字，确认按钮才会启用。</div>
+      <div class="del-actions">
+        <button class="del-cancel" id="delCancel" type="button">取消</button>
+        <button class="del-confirm" id="delConfirm" type="button" disabled>确认删除</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 回拨核实清单弹窗：仅综合风险判断为中/高及以上时弹出，可在风险面板再次打开 -->
+<div class="modal-mask" id="adviceModal" hidden>
+  <div class="modal advice-modal" role="dialog" aria-modal="true" aria-labelledby="adviceTitle">
+    <div class="modal-head advice-head">
+      <div class="advice-head-main">
+        <div class="advice-head-top">
+          <span class="panel-label">风险提示</span>
+          <span class="advice-level">中高风险警告，建议务必进行核实</span>
+        </div>
+        <h3 id="adviceTitle">转账前 · 回拨核实清单</h3>
+      </div>
+      <button class="err-close" id="adviceClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="scenario-tip"><span class="tip-text">检测结果仅作辅助判断，转账前请务必<strong>回拨电话</strong>二次核实。</span></div>
+      <ol class="advice-list">
+        <li>先挂断，别回拨刚才的来电，改用通讯录里<strong>存的原号码</strong>打过去核实</li>
+        <li>问一个只有你们知道的问题，别顺着对方话头走</li>
+        <li>要求视频通话，观察口型与画面是否一致</li>
+        <li>任何"先转账后解释"都是红旗，直接挂断</li>
+      </ol>
+      <div class="advice-actions">
+        <button class="btn btn-ghost btn-sm" id="copyCallback" type="button">复制核实话术</button>
+        <button class="btn btn-primary btn-sm" id="adviceOk" type="button">我知道了</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 清除全部记录确认弹窗（需输入“清除”二字后确认） -->
+<div class="modal-mask" id="clearHistoryModal" hidden>
+  <div class="modal del-modal clear-modal" role="dialog" aria-modal="true" aria-labelledby="clearModalTitle">
+    <div class="modal-head">
+      <div><div class="panel-label">清除记录</div><h3 id="clearModalTitle">是否清除全部检测记录</h3></div>
+      <button class="err-close" id="clearModalClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="del-warn">是否清除全部检测记录？本机保存的全部记录与快照将<b>一并删除且无法恢复</b>。</p>
+      <label class="del-label" for="clearConfirmInput">请输入 <b>清除</b> 二字后点击确认清除：</label>
+      <input class="del-input" id="clearConfirmInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="在此输入：清除">
+      <div class="del-hint" id="clearHint">需完整输入“清除”二字，确认按钮才会启用。</div>
+      <div class="del-actions">
+        <button class="del-cancel" id="clearCancel" type="button">取消</button>
+        <button class="del-confirm" id="clearConfirm" type="button" disabled>确认清除</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 一键总览 -->
+<div class="overview-mask" id="overview" hidden>
+  <div class="overview-panel" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+    <div class="overview-head">
+      <div><div class="panel-label">一键总览</div><h3 id="ovTitle">VoiceGuard 页面</h3></div>
+      <button class="err-close" id="ovClose" aria-label="关闭总览">×</button>
+    </div>
+    <div class="overview-grid">
+      <a class="ov-card spot" href="#/home" data-ov="home"><span class="ov-kicker">01 · HOME</span><b>首页</b><span>它是什么、四层检测流程、三件可复核的事</span></a>
+      <a class="ov-card spot" href="#/detect" data-ov="detect"><span class="ov-kicker">02 · DETECT</span><b>检测流程</b><span>上传音频、加载实测样本、看判定依据与导出报告</span></a>
+      <a class="ov-card spot" href="#/limits" data-ov="limits"><span class="ov-kicker">03 · LIMITS</span><b>能力边界</b><span>阈值来源、样本局限、模型卡与资源开销</span></a>
+      <a class="ov-card spot" href="#/history" data-ov="history"><span class="ov-kicker">04 · HISTORY</span><b>检测记录</b><span>本机保存的历次检测摘要，不上传</span></a>
+    </div>
+  </div>
+</div>
+
+<!-- 玻璃停靠栏 -->
+<nav class="dock" id="dock" aria-label="快速导航">
+  <a class="dock-item" href="#/home" data-route="home" aria-label="首页">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-5v-6h-4v6H5a1 1 0 01-1-1z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+    <span>首页</span>
+  </a>
+  <a class="dock-item" href="#/detect" data-route="detect" aria-label="检测流程">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12h3l2-6 4 12 3-8 1.5 2H21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>检测</span>
+  </a>
+  <a class="dock-item" href="#/limits" data-route="limits" aria-label="能力边界">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.5-7 9-4.1-1.5-7-4.8-7-9V6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 8v5m0 2.6v.1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+    <span>边界</span>
+  </a>
+  <a class="dock-item" href="#/history" data-route="history" aria-label="检测记录">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>记录</span>
+  </a>
+  <button class="dock-item dock-btn" id="overviewBtn" type="button" aria-label="一键总览">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>
+    <span>总览</span>
+  </button>
+</nav>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
